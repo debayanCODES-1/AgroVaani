@@ -1,17 +1,11 @@
 'use client'
 
-import { useEffect, useRef } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { useSpring } from 'framer-motion'
-import { MapContainer, TileLayer, Marker, Popup, Polygon, Circle, LayersControl, useMap } from 'react-leaflet'
+import { MapContainer, Marker, Popup, Polygon, Circle, useMap } from 'react-leaflet'
 import L from 'leaflet'
 import 'leaflet/dist/leaflet.css'
-
-const { BaseLayer } = LayersControl
-
-const streetTileUrl = process.env.NEXT_PUBLIC_MAP_TILE_URL || 'https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png'
-const streetAttribution = process.env.NEXT_PUBLIC_MAP_TILE_ATTRIBUTION || '&copy; OpenStreetMap contributors &copy; CARTO'
-const satelliteTileUrl = process.env.NEXT_PUBLIC_MAP_SATELLITE_TILE_URL || 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}'
-const satelliteAttribution = process.env.NEXT_PUBLIC_MAP_SATELLITE_ATTRIBUTION || 'Tiles &copy; Esri'
+import OfflineIndiaLayers from './OfflineIndiaLayers'
 
 function pin(color) {
   return L.divIcon({
@@ -76,6 +70,10 @@ function FollowLiveLocation({ position }) {
 }
 
 export default function LeafletMap({ lat, lon, liveLocation, mode = 'residue', stressScore = 0 }) {
+  const [mapDataError, setMapDataError] = useState('')
+  const handleDataStatus = useCallback((status) => {
+    setMapDataError(status.status === 'error' ? status.message : '')
+  }, [])
   const center = [lat, lon]
   const liveCenter = liveLocation?.latitude && liveLocation?.longitude
     ? [liveLocation.latitude, liveLocation.longitude]
@@ -104,15 +102,9 @@ export default function LeafletMap({ lat, lon, liveLocation, mode = 'residue', s
   const heatColor = stressScore > 6 ? '#ef4444' : stressScore > 3 ? '#f59e0b' : '#10b981'
 
   return (
-    <MapContainer center={center} zoom={13} scrollWheelZoom={true} style={{ height: '100%', width: '100%', minHeight: 360 }}>
-      <LayersControl position="topright">
-        <BaseLayer checked name="Streets">
-          <TileLayer attribution={streetAttribution} url={streetTileUrl} />
-        </BaseLayer>
-        <BaseLayer name="Satellite">
-          <TileLayer attribution={satelliteAttribution} url={satelliteTileUrl} />
-        </BaseLayer>
-      </LayersControl>
+    <div className="relative">
+      <MapContainer center={center} zoom={13} scrollWheelZoom={true} style={{ height: '100%', width: '100%', minHeight: 360 }}>
+      <OfflineIndiaLayers onStatus={handleDataStatus} />
 
       <Polygon positions={boundary} pathOptions={{ color: '#0f172a', weight: 2, fillColor: '#38bdf8', fillOpacity: 0.15 }}>
         <Popup>Your farm boundary</Popup>
@@ -142,6 +134,8 @@ export default function LeafletMap({ lat, lon, liveLocation, mode = 'residue', s
           </Popup>
         </Marker>
       ))}
-    </MapContainer>
+      </MapContainer>
+      {mapDataError && <p role="alert" className="absolute bottom-3 left-3 right-3 z-[1000] rounded-md border border-red-300 bg-white/95 px-3 py-2 text-sm text-red-800">{mapDataError}</p>}
+    </div>
   )
 }

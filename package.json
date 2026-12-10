@@ -15,6 +15,7 @@
     "db:push": "prisma db push --schema=packages/db/prisma/schema.prisma",
     "db:migrate": "prisma migrate dev --schema=packages/db/prisma/schema.prisma --name init",
     "db:migrate:deploy": "prisma migrate deploy --schema=packages/db/prisma/schema.prisma",
+    "map:build:india": "node scripts/buildOfflineIndiaMap.mjs",
     "dev:web": "turbo run dev --filter=@agrosaathi/product-web",
     "build:scaffold": "turbo run build --filter=@agrosaathi/web",
     "build:product": "DISABLE_PWA=true npm run build --workspace=@agrosaathi/product-web"

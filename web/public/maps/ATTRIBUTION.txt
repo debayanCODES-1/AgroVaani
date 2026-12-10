@@ -1,0 +1,38 @@
+Offline India map data
+
+State and union-territory boundaries and national-highway geometry are derived
+from the INDIAN-SHAPEFILES dataset by Akuladatta:
+https://github.com/datta07/INDIAN-SHAPEFILES
+Pinned source revision: 08490eaab1b9bb4b55addfb1d2c742586c8d22e0
+
+The upstream README identifies the data vintage as primarily 2019. Highway
+geometry is simplified for national-scale display and is not suitable for
+turn-by-turn navigation or legal boundary decisions.
+The highway data is OSM-derived; OpenStreetMap contributors:
+https://www.openstreetmap.org/copyright
+This bundle contains national highways only, not a complete local-road
+network. The boundary dataset is not a substitute for official legal borders.
+
+The upstream repository provides the following MIT license:
+
+MIT License
+
+Copyright (c) 2022
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.

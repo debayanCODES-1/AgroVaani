@@ -8,15 +8,14 @@ Create the Vercel project from the repository root and use `vercel.json`. It ins
 
 | Variable | Value / handling |
 |---|---|
-| `SUPABASE_URL` | Supabase project URL used by the server adapter. |
-| `SUPABASE_SERVICE_ROLE_KEY` | Server-only Supabase service key; never prefix with `NEXT_PUBLIC_`. |
+| `DATABASE_URL` | PostgreSQL connection string used by the product API and Prisma migrations; use the provider's SSL setting in production. |
 | `NEXT_PUBLIC_BASE_URL` | Canonical Vercel origin, for example `https://app.example.com`. |
 | `CORS_ORIGINS` | Exact allowed web origin; use the canonical URL, not `*`. |
 | `NEXT_PUBLIC_LOCATION_WS_URL` | Render relay URL using `wss://`; needed at client build time. |
 | `GROQ_API_KEY` | Preferred assistant, translation, vision, and audio provider. Keep secret. |
 | `DISABLE_PWA` | Set to `true` for the documented deterministic build. |
 
-`DATABASE_URL` is required when deploying/applying the Prisma schema; use the Supabase PostgreSQL connection string and add `sslmode=require`. `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY` are only needed if a browser Supabase client is introduced; the current API uses the server adapter. `LOCATION_WS_URL` is only needed on a server that serves `/api/location/config` (Render); Vercel clients use `NEXT_PUBLIC_LOCATION_WS_URL`.
+`DATABASE_URL` enables persistent PostgreSQL storage for the product API. The API's current collection-style data is stored in the `AppRecord` JSONB table; typed Prisma models are also available for user, marketplace, and logistics records. `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` remain optional for the legacy Supabase adapter and are used only when `DATABASE_URL` is absent. `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY` are only needed if a browser Supabase client is introduced. `LOCATION_WS_URL` is only needed on a server that serves `/api/location/config` (Render); Vercel clients use `NEXT_PUBLIC_LOCATION_WS_URL`.
 
 ### Optional provider variables
 
@@ -37,12 +36,14 @@ Create the Vercel project from the repository root and use `vercel.json`. It ins
 
 `NEXTAUTH_URL`, `NEXTAUTH_SECRET`, `GOOGLE_CLIENT_ID`, and `GOOGLE_CLIENT_SECRET` apply only to the NextAuth-enabled app. The deployed product app currently uses demo/localStorage identity, so configuring these values alone does not replace its demo login.
 
-### Supabase setup
+### PostgreSQL setup
 
-1. Create a Supabase project and run [`backend/supabase/schema.sql`](../backend/supabase/schema.sql) in its SQL editor.
-2. Set `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY` for the browser client. Set `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` for server-side persistence; never expose the service-role key with a `NEXT_PUBLIC_` name.
-3. Add the same server-only values to Render if deploying the API there. Supabase is selected by the server adapter when the URL and service-role key are present; `DATABASE_URL` remains available for Prisma-backed services.
-4. Set `DATABASE_URL` to the Supabase PostgreSQL connection string used by Prisma migrations. Verify `/api/health` returns HTTP 200 with `status: "ok"`; production returns 503 when persistent storage is unavailable. The health endpoint intentionally reports readiness without revealing database configuration. In-memory writes are volatile; prototype fallback reads are seeded/calculated data and do not claim to persist writes.
+1. Configure a PostgreSQL database and set `DATABASE_URL` to its connection string.
+2. Apply the Prisma schema with `npm run db:migrate:deploy` (and generate the client with `npm run db:generate` during builds when needed).
+3. Verify `/api/health` returns HTTP 200 with `status: "ok"`; production returns 503 when persistent storage is unavailable. The health endpoint intentionally reports readiness without revealing database configuration.
+4. For local development, start the included service with `docker compose up -d postgres`. The default `.env.example` URL targets this database.
+
+Supabase PostgreSQL can still be used by setting its connection string as `DATABASE_URL`. The legacy Supabase server adapter remains available only when `DATABASE_URL` is unset. `backend/supabase/schema.sql` contains additional legacy Supabase tables and policies that are separate from Prisma migrations.
 
 ### Realtime location
 

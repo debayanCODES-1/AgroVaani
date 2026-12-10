@@ -55,7 +55,7 @@ export default function RazorpayButton({ plan }) {
         description: `${plan.name} membership`,
         order_id: order.orderId,
         prefill: { email: user?.email || '' },
-        theme: { color: '#059669' },
+        theme: { color: '#2563eb' },
         handler: async (payment) => {
           try {
             const verifyResponse = await fetch('/api/payments/razorpay/verify', {
@@ -83,10 +83,10 @@ export default function RazorpayButton({ plan }) {
 
   return (
     <div className="mt-6">
-      <button type="button" onClick={startPayment} disabled={busy} className={`w-full rounded-full px-4 py-3 text-sm font-semibold transition disabled:cursor-not-allowed disabled:opacity-60 ${plan.highlight ? 'bg-emerald-600 text-white shadow-[0_12px_30px_rgba(16,185,129,0.28)] hover:bg-emerald-700' : 'bg-slate-100 text-slate-900 hover:bg-slate-200'}`}>
+      <button type="button" onClick={startPayment} disabled={busy} className={`w-full rounded-full px-4 py-3 text-sm font-bold transition disabled:cursor-not-allowed disabled:opacity-60 ${priceInr === 0 || plan.highlight ? 'bg-yellow-300 text-blue-950 shadow-[0_12px_30px_rgba(250,204,21,0.18)] hover:bg-yellow-200' : 'border border-blue-300/30 bg-blue-700 text-white hover:bg-blue-600'}`}>
         {busy ? 'Opening payment…' : priceInr === 0 ? 'Included' : `Pay ₹${priceInr.toLocaleString('en-IN')}`}
       </button>
-      {status && <p role="status" className="mt-2 text-xs leading-5 text-slate-600">{status}</p>}
+      {status && <p role="status" className="mt-2 text-xs leading-5 text-blue-100/75">{status}</p>}
     </div>
   )
 }

@@ -111,6 +111,17 @@ The farmer dashboard voice advisory records a question in the browser, sends it 
 
 LiveKit room-token support remains available for clients that use the separate voice-agent worker, but it is not required for the dashboard's animated advisory.
 
+### Offline India maps
+
+The weather, farmer, and buyer maps use bundled state/union-territory boundaries
+and national-highway geometry from `web/public/maps`; no external tile service
+is needed for those base layers. Rebuild the pinned source data with
+`npm run map:build:india`. See
+[`web/public/maps/ATTRIBUTION.txt`](web/public/maps/ATTRIBUTION.txt) for
+licensing and source details. The road bundle is primarily 2019 data, covers
+national highways rather than every local road, and is not suitable for
+navigation. Live weather values still require a configured weather provider.
+
 ---
 
 ## 📂 Project Structure
@@ -182,8 +193,18 @@ The seeded mandi rows in `backend/data/mandiDemo.js` are demo records shaped lik
 ```bash
 npm install
 cp .env.example .env.local
-npm run dev
+docker compose up -d postgres
+export DATABASE_URL=postgresql://postgres:postgres@localhost:5432/agrosaathi
+npm run db:generate
+npm run db:migrate:deploy
+npm run dev:web
 ```
+
+The default `DATABASE_URL` in `.env.example` targets this local PostgreSQL service.
+The API stores its existing feature records as JSONB in PostgreSQL, while the
+Prisma models provide typed tables for users, listings, orders, and related
+records. The API uses the in-memory prototype adapter only when no persistent
+database is configured.
 
 ## Agricultural logistics matching engine
 

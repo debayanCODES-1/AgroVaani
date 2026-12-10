@@ -1,12 +1,12 @@
 'use client'
 
-import { CircleMarker, MapContainer, Popup, TileLayer } from 'react-leaflet'
+import { useCallback, useState } from 'react'
+import { CircleMarker, MapContainer, Popup } from 'react-leaflet'
 import 'leaflet/dist/leaflet.css'
 import { useLiveLocation } from '@/hooks/useLiveLocation'
+import OfflineIndiaLayers from '@/components/farmer/OfflineIndiaLayers'
 
 const INDIA_BOUNDS = [[6.5, 68.1], [37.1, 97.5]]
-const mapTileUrl = process.env.NEXT_PUBLIC_MAP_TILE_URL || 'https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png'
-const mapAttribution = process.env.NEXT_PUBLIC_MAP_TILE_ATTRIBUTION || '&copy; OpenStreetMap contributors &copy; CARTO'
 
 const cropColors = {
   Rice: '#f59e0b',
@@ -16,7 +16,12 @@ const cropColors = {
   Maize: '#f97316',
 }
 
+
 export default function BuyerFarmerMap({ farms = [], cropFilter = 'All' }) {
+  const [mapDataError, setMapDataError] = useState('')
+  const handleDataStatus = useCallback((status) => {
+    setMapDataError(status.status === 'error' ? status.message : '')
+  }, [])
   const { locations, connection } = useLiveLocation({ id: null, latitude: 20.5937, longitude: 78.9629 })
   const visibleFarms = farms.filter((farm) => cropFilter === 'All' || farm.cropType === cropFilter)
   const activeDrivers = locations.filter((item) => item.status === 'active' && Number.isFinite(Number(item.latitude)) && Number.isFinite(Number(item.longitude)))
@@ -24,7 +29,7 @@ export default function BuyerFarmerMap({ farms = [], cropFilter = 'All' }) {
   return (
     <div className="relative h-full">
       <MapContainer bounds={INDIA_BOUNDS} maxBounds={INDIA_BOUNDS} maxBoundsViscosity={1} minZoom={4} maxZoom={8} scrollWheelZoom style={{ height: '100%', minHeight: 500, width: '100%' }}>
-        <TileLayer attribution={mapAttribution} url={mapTileUrl} />
+        <OfflineIndiaLayers onStatus={handleDataStatus} />
         {visibleFarms.map((farm, index) => (
           <CircleMarker key={`${farm.id}-${index}`} center={[farm.latitude, farm.longitude]} radius={11} pathOptions={{ color: '#fff', weight: 2, fillColor: cropColors[farm.cropType] || '#0f766e', fillOpacity: 0.9 }}>
             <Popup>
@@ -52,6 +57,7 @@ export default function BuyerFarmerMap({ farms = [], cropFilter = 'All' }) {
         <span className={`h-2 w-2 rounded-full ${connection === 'connected' ? 'bg-emerald-500' : 'bg-amber-500'}`} />
         {connection === 'connected' ? `${activeDrivers.length} live driver${activeDrivers.length === 1 ? '' : 's'}` : 'Live location feed unavailable'}
       </div>
+      {mapDataError && <p role="alert" className="absolute bottom-3 left-3 right-3 z-[1000] rounded-md border border-red-300 bg-white/95 px-3 py-2 text-sm text-red-800">{mapDataError}</p>}
     </div>
   )
 }

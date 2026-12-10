@@ -753,7 +753,7 @@ export default function App() {
                 <button onClick={() => setTab('residue')} className={`flex items-center gap-2 rounded-full px-4 py-2.5 text-sm font-semibold transition ${tab === 'residue' ? 'bg-[#006a42] text-white shadow-md shadow-emerald-600/20' : 'text-slate-600 hover:text-slate-900'}`}>
                   <Wheat className="h-4 w-4" /> Residue
                 </button>
-                <button onClick={() => setTab('logistics')} className={`flex items-center gap-2 rounded-full px-4 py-2.5 text-sm font-semibold transition ${tab === 'logistics' ? 'bg-[#006a42] text-white shadow-md shadow-emerald-600/20' : 'text-slate-600 hover:text-slate-900'}`}>
+                <button onClick={() => setTab('logistics')} className={`flex items-center gap-2 rounded-full px-4 py-2.5 text-sm font-semibold transition ${tab === 'logistics' ? 'logistics-tab-active' : 'logistics-tab-idle'}`}>
                   <Truck className="h-4 w-4" /> Logistics
                 </button>
               </div>
@@ -1037,15 +1037,16 @@ export default function App() {
                   </div>
                 </div>
 
-                <div className="mt-6 rounded-[24px] border border-slate-200 bg-white p-5 shadow-sm">
-                  <div className="flex items-center justify-between gap-3">
+                <div className="logistics-shortcut mt-6 flex flex-wrap items-center justify-between gap-5 rounded-[24px] p-5 sm:p-6">
+                  <div className="flex items-start gap-4">
+                    <div className="logistics-shortcut-icon"><Truck className="h-6 w-6" /></div>
                     <div>
-                      <p className="text-[10px] font-bold uppercase tracking-[0.25em] text-slate-500">Farm logistics</p>
-                      <h4 className="mt-2 text-2xl font-bold text-slate-900">Delivery updates and bookings</h4>
-                      <p className="mt-2 text-sm text-slate-600">View order progress and machinery bookings from your logistics tab.</p>
+                      <p className="logistics-shortcut-kicker text-[10px] font-bold uppercase tracking-[0.25em]">Farm logistics</p>
+                      <h4 className="logistics-shortcut-title mt-2 text-xl font-bold sm:text-2xl">Delivery updates and bookings</h4>
+                      <p className="logistics-shortcut-description mt-2 max-w-xl text-sm leading-6">Track orders, arrange residue pickups, and check machinery bookings from one place.</p>
                     </div>
-                    <button type="button" onClick={() => setTab('logistics')} className="shrink-0 rounded-full bg-slate-900 px-4 py-2.5 text-xs font-semibold text-white transition hover:bg-slate-700">Open logistics</button>
                   </div>
+                  <button type="button" onClick={() => setTab('logistics')} className="logistics-shortcut-action shrink-0 rounded-full px-4 py-2.5 text-sm font-bold transition">Open logistics</button>
                 </div>
               </div>
 
@@ -1054,35 +1055,46 @@ export default function App() {
 
           {tab === 'logistics' && (
             <section className="space-y-6">
-              <div className="flex flex-wrap items-end justify-between gap-4 rounded-[28px] border border-emerald-100 bg-gradient-to-r from-emerald-50 via-white to-sky-50 p-6 shadow-sm">
-                <div>
-                  <p className="text-[10px] font-bold uppercase tracking-[0.3em] text-emerald-700">Farm deliveries</p>
-                  <h2 className="mt-2 text-3xl font-bold tracking-tight text-slate-900">Logistics</h2>
-                  <p className="mt-2 text-sm text-slate-600">Track purchases, delivery progress, and machinery bookings for this farm.</p>
+              <div className="logistics-hero flex flex-wrap items-center justify-between gap-5 rounded-[28px] p-6 sm:p-8">
+                <div className="relative z-10 flex items-center gap-4">
+                  <div className="logistics-hero-icon"><Truck className="h-7 w-7" /></div>
+                  <div>
+                    <p className="logistics-hero-kicker text-[10px] font-bold uppercase tracking-[0.3em]">Farm deliveries</p>
+                    <h2 className="logistics-hero-title mt-1 text-3xl font-bold tracking-tight">Farm logistics</h2>
+                    <p className="logistics-hero-description mt-2 max-w-xl text-sm leading-6">Track orders, coordinate residue pickups, and manage machinery bookings for this farm.</p>
+                  </div>
                 </div>
-                <button
-                  type="button"
-                  onClick={refreshLogistics}
-                  disabled={logisticsLoading}
-                  className="flex items-center gap-2 rounded-full bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 shadow-sm disabled:opacity-60"
-                >
-                  <RefreshCw className={`h-4 w-4 ${logisticsLoading ? 'animate-spin' : ''}`} />
-                  Refresh updates
-                </button>
+                <div className="relative z-10 flex flex-wrap items-center gap-3">
+                  <span className="logistics-live-pill inline-flex items-center gap-2 rounded-full px-3 py-2 text-xs font-semibold">
+                    <span className="logistics-live-dot" /> Updates every 30 sec
+                  </span>
+                  <button
+                    type="button"
+                    onClick={refreshLogistics}
+                    disabled={logisticsLoading}
+                    className="logistics-refresh flex items-center gap-2 rounded-full px-4 py-2.5 text-sm font-bold transition disabled:opacity-60"
+                  >
+                    <RefreshCw className={`h-4 w-4 ${logisticsLoading ? 'animate-spin' : ''}`} />
+                    {logisticsLoading ? 'Refreshing…' : 'Refresh tracking'}
+                  </button>
+                </div>
               </div>
 
               {logisticsError && <p role="alert" className="rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{logisticsError}</p>}
 
               <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
                 {[
-                  { label: 'Orders', value: logisticsOrders.length, icon: PackageCheck },
+                  { label: 'Orders', value: logisticsOrders.length, icon: PackageCheck, primary: true },
                   { label: 'In progress', value: logisticsOrders.filter((order) => order.status !== 'delivered').length, icon: Truck },
                   { label: 'Machinery bookings', value: logisticsBookings.length, icon: CalendarDays },
                   { label: 'Residue pickups', value: residuePickups.length, icon: MapPin },
-                ].map(({ label, value, icon: Icon }) => (
-                  <div key={label} className="rounded-[24px] border border-white/80 bg-white/80 p-5 shadow-sm">
-                    <div className="flex items-center gap-3 text-emerald-700"><Icon className="h-5 w-5" /><span className="text-sm font-semibold">{label}</span></div>
-                    <p className="mt-3 text-3xl font-bold text-slate-900">{value}</p>
+                ].map(({ label, value, icon: Icon, primary }) => (
+                  <div key={label} className={primary ? 'logistics-stat-primary' : 'logistics-stat-card'}>
+                    <div className="flex items-center gap-3">
+                      <span className="logistics-stat-icon"><Icon className="h-5 w-5" /></span>
+                      <span className="logistics-stat-label text-sm font-semibold">{label}</span>
+                    </div>
+                    <p className="logistics-stat-value mt-3 text-3xl font-bold">{value}</p>
                   </div>
                 ))}
               </div>

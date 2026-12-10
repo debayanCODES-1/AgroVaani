@@ -4,6 +4,7 @@
 
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { LanguageProvider } from '@/lib/i18n/LanguageContext';
+import ThemeToggle from '@/components/ThemeToggle';
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -15,5 +16,5 @@ const queryClient = new QueryClient({
 });
 
 export function Providers({ children }) {
-  return <QueryClientProvider client={queryClient}><LanguageProvider>{children}</LanguageProvider></QueryClientProvider>;
+  return <QueryClientProvider client={queryClient}><LanguageProvider>{children}<ThemeToggle /></LanguageProvider></QueryClientProvider>;
 }

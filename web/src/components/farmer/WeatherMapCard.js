@@ -14,6 +14,9 @@ export default function WeatherMapCard() {
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(true)
   const [refreshKey, setRefreshKey] = useState(0)
+  const [metric, setMetric] = useState('temperatureC')
+  const [showBoundaries, setShowBoundaries] = useState(true)
+  const [showRoads, setShowRoads] = useState(true)
 
   useEffect(() => {
     let active = true
@@ -30,6 +33,7 @@ export default function WeatherMapCard() {
         } catch (parseError) {
           throw new Error('Weather service returned an invalid response. Please try again.')
         }
+
 
         if (!response.ok) throw new Error(data.error || 'Weather map unavailable')
         if (active) setWeather(data)
@@ -74,10 +78,47 @@ export default function WeatherMapCard() {
           <div className="rounded-lg border border-slate-200 p-4"><p className="text-xs font-semibold uppercase tracking-wider text-slate-500">Coverage</p><p className="mt-2 text-2xl font-bold text-[#123d62]">India</p></div>
         </div>
         {!loading && !error && !observations.length && <div className="mt-4 flex items-start gap-3 rounded-lg border border-amber-300 bg-amber-50 p-4 text-sm text-amber-950"><ShieldAlert className="mt-0.5 h-5 w-5 shrink-0" /><p>No live station values are available. Configure the weather provider to display observations; estimated values are intentionally not shown.</p></div>}
-        {weather && <div className="mt-5 grid gap-5 xl:grid-cols-[1.5fr_0.8fr]">
-          <div className="overflow-hidden rounded-lg border border-slate-300"><div className="flex items-center justify-between border-b border-slate-200 bg-slate-50 px-4 py-3"><h4 className="text-sm font-bold text-[#173c59]">India station map</h4><span className="text-xs text-slate-500">Select a marker for station details</span></div><IndiaWeatherMap points={weather.points} /></div>
-          <div className="overflow-hidden rounded-lg border border-slate-200"><div className="border-b border-slate-200 bg-slate-50 px-4 py-3"><h4 className="text-sm font-bold text-[#173c59]">Station observations</h4></div><div className="max-h-[500px] divide-y divide-slate-200 overflow-y-auto">{weather.points.map((point) => <div key={`${point.name}-${point.state}`} className="px-4 py-3"><div className="flex items-center justify-between gap-3"><p className="flex items-center gap-2 text-sm font-semibold text-slate-800"><MapPin className="h-4 w-4 text-[#356b8f]" />{point.name}, {point.state}</p><span className="text-sm font-bold text-[#173c59]">{point.temperatureC == null ? '—' : `${point.temperatureC}°C`}</span></div><p className="mt-1 pl-6 text-xs text-slate-500">{point.condition}</p><p className="mt-2 flex flex-wrap gap-x-4 gap-y-1 pl-6 text-xs text-slate-600"><span className="inline-flex items-center gap-1"><Droplets className="h-3.5 w-3.5" />{point.humidityPct == null ? '—' : `${point.humidityPct}%`}</span><span className="inline-flex items-center gap-1"><Wind className="h-3.5 w-3.5" />{point.windKph == null ? '—' : `${point.windKph} km/h`}</span><span>Rain {point.precipitationMm == null ? '—' : `${point.precipitationMm} mm`}</span></p></div>)}</div></div>
-        </div>}
+        <div className="mt-5 grid gap-5 xl:grid-cols-[1.5fr_0.8fr]">
+          <div className="overflow-hidden rounded-lg border border-slate-300">
+            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 bg-slate-50 px-4 py-3">
+              <h4 className="text-sm font-bold text-[#173c59]">Offline India station map</h4>
+              <span className="text-xs text-slate-500">Select a marker for station details</span>
+            </div>
+            <div className="flex flex-wrap items-center gap-x-5 gap-y-2 border-b border-slate-200 bg-white px-4 py-3 text-xs text-slate-700">
+              <label className="flex items-center gap-2 font-semibold">Color by
+                <select value={metric} onChange={(event) => setMetric(event.target.value)} className="rounded-md border border-slate-300 bg-white px-2 py-1 text-slate-800">
+                  <option value="temperatureC">Temperature</option>
+                  <option value="humidityPct">Humidity</option>
+                  <option value="windKph">Wind speed</option>
+                  <option value="precipitationMm">Rainfall</option>
+                </select>
+              </label>
+              <label className="flex items-center gap-2"><input type="checkbox" checked={showBoundaries} onChange={(event) => setShowBoundaries(event.target.checked)} /> State/UT boundaries</label>
+              <label className="flex items-center gap-2"><input type="checkbox" checked={showRoads} onChange={(event) => setShowRoads(event.target.checked)} /> National highways</label>
+              <span className="text-slate-500">Bundled map data · no tile service required</span>
+            </div>
+            <IndiaWeatherMap points={weather?.points || []} metric={metric} showBoundaries={showBoundaries} showRoads={showRoads} />
+          </div>
+          <div className="overflow-hidden rounded-lg border border-slate-200">
+            <div className="border-b border-slate-200 bg-slate-50 px-4 py-3"><h4 className="text-sm font-bold text-[#173c59]">Station observations</h4></div>
+            <div className="max-h-[500px] divide-y divide-slate-200 overflow-y-auto">
+              {weather?.points?.length ? weather.points.map((point) => (
+                <div key={`${point.name}-${point.state}`} className="px-4 py-3">
+                  <div className="flex items-center justify-between gap-3">
+                    <p className="flex items-center gap-2 text-sm font-semibold text-slate-800"><MapPin className="h-4 w-4 text-[#356b8f]" />{point.name}, {point.state}</p>
+                    <span className="text-sm font-bold text-[#173c59]">{point.temperatureC == null ? '—' : `${point.temperatureC}°C`}</span>
+                  </div>
+                  <p className="mt-1 pl-6 text-xs text-slate-500">{point.condition}</p>
+                  <p className="mt-2 flex flex-wrap gap-x-4 gap-y-1 pl-6 text-xs text-slate-600">
+                    <span className="inline-flex items-center gap-1"><Droplets className="h-3.5 w-3.5" />{point.humidityPct == null ? '—' : `${point.humidityPct}%`}</span>
+                    <span className="inline-flex items-center gap-1"><Wind className="h-3.5 w-3.5" />{point.windKph == null ? '—' : `${point.windKph} km/h`}</span>
+                    <span>Rain {point.precipitationMm == null ? '—' : `${point.precipitationMm} mm`}</span>
+                  </p>
+                </div>
+              )) : <p className="p-4 text-sm text-slate-600">{loading ? 'Loading station information…' : 'No live station locations are available. The offline map remains available without the weather feed.'}</p>}
+            </div>
+          </div>
+        </div>
       </div>
     </section>
   )

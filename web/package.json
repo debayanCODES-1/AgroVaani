@@ -3,12 +3,15 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
+    "predev": "npm run db:generate --workspace=@agrosaathi/db",
     "dev": "next dev --hostname 0.0.0.0 --port 3000",
+    "prebuild": "npm run db:generate --workspace=@agrosaathi/db",
     "build": "next build",
     "start": "test -f .next/BUILD_ID || DISABLE_PWA=true npm run build; next start",
     "lint": "next lint"
   },
   "dependencies": {
+    "@agrosaathi/db": "file:../packages/db",
     "@ducanh2912/next-pwa": "^10.2.9",
     "@google-cloud/vertexai": "^1.12.0",
     "@google/genai": "^2.24.0",
